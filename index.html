@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Ad variation maker</title><meta name="description" content="One brief goes in, and fifteen checked ad images come out. Practice demo with a made-up coffee shop."><meta property="og:title" content="Ad variation maker"><meta property="og:description" content="One brief goes in, and fifteen checked ad images come out. Practice demo with a made-up coffee shop."><meta property="og:type" content="website"><meta property="og:url" content="https://starkindus3s.github.io/ad-variation-maker-demo/"><meta property="og:image" content="https://starkindus3s.github.io/ad-variation-maker-demo/ad-variation-maker-preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="One brief in, fifteen checked ads out, beside three sample coffee shop ads. Practice demo by Daniel Vega."><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="daniel-vega-main-mark-for-dark-backgrounds.svg"><link rel="stylesheet" href="style.css">
+<style>
+label { display: block; font-size: 14px; color: var(--soft); margin-bottom: 16px; }
+input[type=text], input[type=date], textarea, select { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; font: 400 17px/1.4 "Inter Ad", sans-serif; color: var(--near-black); background: var(--white); border: 0; border-radius: 10px; }
+input[type=file] { display: block; margin-top: 6px; font: 400 14px "Inter Ad"; color: var(--white); max-width: 100%; } input[type=color] { display: block; width: 100%; height: 44px; margin-top: 6px; padding: 4px; border: 0; border-radius: 10px; background: var(--white); cursor: pointer; }
+textarea { resize: vertical; } .setup { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 32px; } .setup h3 { margin-bottom: 16px; } .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.hint { font-size: 14px; color: var(--soft); } .tick { display: flex; gap: 12px; align-items: flex-start; color: var(--white); font-size: 15px; line-height: 1.4; margin: 0; cursor: pointer; } .tick input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--orange); }
+.small { background: none; color: var(--white); border: 1px solid rgba(255,255,255,.5); padding: 8px 16px; font-size: 14px; } .seen { display: flex; align-items: center; gap: 12px; margin: -4px 0 16px; } .seen img { height: 44px; max-width: 150px; object-fit: contain; border-radius: 6px; padding: 6px; }
+.set { display: grid; grid-template-columns: 324px minmax(0, 828px); gap: 48px; align-items: start; } .set h2 { margin-bottom: 24px; }
+.list { margin: 0 0 16px; padding: 0; list-style: none; font-size: 15px; } .list li { padding: 10px 0; border-top: 1px solid var(--line); } .list .fix { font-weight: 700; border-left: 4px solid var(--orange); padding-left: 12px; } .list b { display: block; }
+.set button { width: 100%; } .state { font-size: 15px; margin-top: 12px; } .state.yes { font-weight: 700; }
+.ads { display: grid; grid-template-columns: 320px 160px 300px; grid-template-rows: auto auto 1fr; gap: 24px; justify-content: start; } figure { margin: 0; min-width: 0; } canvas { display: block; max-width: 100%; height: auto; }
+.f728x90 { grid-column: 1 / -1; } .f160x600, .f300x600 { grid-row: 2 / span 2; } .f160x600 { grid-column: 2; } .f300x600 { grid-column: 3; } .f300x250 { grid-column: 1; grid-row: 2; } .f320x50 { grid-column: 1; grid-row: 3; }
+figcaption { margin-top: 8px; font-size: 13px; color: var(--soft); } .bad canvas { outline: 4px solid var(--orange); outline-offset: 3px; } .bad figcaption { color: var(--white); font-weight: 700; }
+.bar { position: sticky; bottom: 0; background: var(--near-black); border-top: 1px solid var(--line); } .bar .wrap { display: flex; gap: 12px 24px; align-items: center; justify-content: space-between; padding-block: 14px; }
+@media (max-width: 1247px) { .set { grid-template-columns: 1fr; gap: 32px; } .side { max-width: 560px; } }
+@media (max-width: 880px) { .setup { grid-template-columns: 1fr; gap: 32px; } .ads { display: flex; flex-wrap: wrap; } figure { max-width: 100%; } figcaption { width: 0; min-width: 100%; } }
+@media (max-width: 640px) { .bar .wrap { flex-direction: column; align-items: stretch; text-align: center; } }
+</style></head><body>
+<nav><div class="wrap"><a class="home" href="https://starkindus3s.github.io/">← Back to all demos</a><a href="./" aria-current="page">Ad maker</a><a href="ad-variation-maker-how-it-works.html">How it works</a><a href="ad-variation-maker-dashboard.html">Client dashboard</a><span>Practice demo. The shop is made up.</span></div></nav>
+<header><div class="wrap"><h1>One brief in. Fifteen checked ads out.</h1><p>Add the brand and the facts, fix the wording, then approve the finished images. Your work is saved in this browser, and nothing is sent anywhere.</p></div></header>
+<main>
+<section class="band dark"><div class="wrap"><h2>Brand and brief</h2><div class="setup">
+<div><h3>Brand</h3>
+<label>Shop name<input type="text" id="shop"></label>
+<label>Logo (PNG with a clear background works best)<input type="file" id="logoFile" accept="image/*"></label><div class="seen" id="logoSeen"></div>
+<div class="two"><label>Background<input type="color" id="background"></label><label>Text and button<input type="color" id="ink"></label></div></div>
+<div><h3>Offer</h3>
+<label>Facts the ads may use, one per line<textarea id="facts" rows="5"></textarea></label>
+<label>Words to avoid, with commas between<input type="text" id="avoid"></label>
+<label>Offer ends (leave empty if it doesn't)<input type="date" id="ends"></label></div>
+<div><h3>Photo and approver</h3>
+<label>Client photo (optional)<input type="file" id="photoFile" accept="image/*"></label><div class="seen" id="photoSeen"></div>
+<label class="tick" style="margin-bottom:24px"><input type="checkbox" id="rights"><span>The client confirmed they have the right to use this photo in ads.</span></label>
+<label>Who approves the ads<input type="text" id="approver" autocomplete="name"></label>
+<label>Where the client said yes (optional)<input type="text" id="proof" placeholder="Email, 26 December"></label></div>
+</div><button class="small" id="reset">Start over with the sample</button></div></section>
+<div id="sets"></div>
+<div class="bar"><div class="wrap"><span id="status" role="status">Drawing the ads.</span><button id="download" disabled>Download approved ads</button></div></div>
+</main>
+<footer><div class="wrap"><img class="logo" src="daniel-vega-main-name-one-line-for-dark-backgrounds.svg" width="200" height="53" alt="Daniel Vega"><p>The idea came from Duncan Rogoff's Claude Code Club. The shop, its logo, wording, pictures, checks and code here are new. Claude suggested the headlines; this page itself has no AI in it. The approver's name is typed in, so keep the client's email as the real proof.</p></div></footer>
+<script src="sample-logo.js"></script><script src="brief.js"></script><script src="ads.js"></script>
+<script>
+const $ = id => document.getElementById(id), el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const KEY = "ad-variation-maker-v1", copy = x => JSON.parse(JSON.stringify(x)); let saveNote = "";
+let state = copy(SAMPLE); try { const old = JSON.parse(localStorage.getItem(KEY)); if (old && old.ads?.length === 3) state = { ...state, ...old }; } catch { }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); saveNote = ""; } catch { saveNote = " Not saved: this browser has no room or blocks saving."; } }
+let results = [], turn = 0, timer;
+const latest = i => state.approvals.filter(a => a.ad === i).at(-1);
+const current = i => { const a = latest(i); return a && results[i] && a.code === results[i].code && !results[i].fix.length ? a : null; };
+
+const rows = state.ads.map((_, i) => {
+  const ads = el("div", { className: "ads" }), list = el("ul", { className: "list" }), button = el("button", { id: `approve${i}`, disabled: true }), note = el("p", { className: "state", id: `state${i}` }), boxes = {};
+  const field = (name, key) => { const f = el("input", { type: "text", id: key + i }); boxes[key] = f; f.oninput = () => { state.ads[i][key] = f.value; state.ads[i].read = []; changed(); }; return el("label", {}, name, f); };
+  const use = el("select", { id: `use${i}` }, el("option", { value: "drawing", textContent: "Drawing" }), el("option", { value: "photo", textContent: "Client photo" })); boxes.use = use;
+  use.onchange = () => { state.ads[i].use = use.value; state.ads[i].read = []; changed(); };
+  button.onclick = () => approve(i);
+  $("sets").append(el("section", { className: "band" + (i % 2 ? " dark" : "") }, el("div", { className: "wrap set" }, el("div", { className: "side" }, el("h2", { textContent: `Ad idea ${i + 1}` }), field("Headline", "headline"), field("Detail (left out of 320 × 50)", "detail"), field("Button", "button"), el("label", {}, "Picture", use), list, button, note), ads)));
+  return { ads, list, button, note, boxes };
+});
+function changed() { save(); lock(); clearTimeout(timer); timer = setTimeout(draw, 120); }
+function lock() { turn++; $("download").disabled = true; rows.forEach(r => r.button.disabled = true); }
+function fill() {
+  for (const k of ["shop", "background", "ink", "facts", "avoid", "ends", "approver", "proof"]) $(k).value = state[k];
+  $("rights").checked = state.rights; state.ads.forEach((ad, i) => { for (const k in rows[i].boxes) rows[i].boxes[k].value = ad[k]; }); seen();
+}
+function seen() {
+  for (const k of ["logo", "photo"]) { const box = $(k + "Seen"); if (!state[k]) { box.replaceChildren(el("span", { className: "hint", textContent: k === "logo" ? "No logo. The shop name is used instead." : "No photo yet. The ads use drawings." })); continue; }
+    const img = el("img", { src: state[k], alt: `Current ${k}` }); img.style.background = k === "logo" ? state.background : "none";
+    const off = el("button", { className: "small", textContent: `Remove ${k}` }); off.onclick = () => { state[k] = ""; $(k + "File").value = ""; if (k === "photo") { state.rights = false; state.ads.forEach(a => a.use = "drawing"); } unread(); fill(); changed(); };
+    box.replaceChildren(img, off); }
+}
+const unread = () => state.ads.forEach(a => a.read = []);
+for (const k of ["shop", "background", "ink", "facts", "avoid", "ends"]) $(k).oninput = () => { state[k] = $(k).value; unread(); if (k === "background") seen(); changed(); };
+for (const k of ["approver", "proof"]) $(k).oninput = () => { state[k] = $(k).value; save(); if (results.length) show(); };
+$("rights").onchange = () => { state.rights = $("rights").checked; changed(); };
+for (const k of ["logo", "photo"]) $(k + "File").onchange = async e => {
+  const file = e.target.files[0]; if (!file) return; lock();
+  try { state[k] = await shrink(file, k === "logo" ? 600 : 1200, k === "logo" ? "image/png" : "image/jpeg"); if (k === "photo") { state.rights = false; state.ads.forEach(a => a.use = "photo"); } unread(); fill(); changed(); }
+  catch (err) { e.target.value = ""; await draw(); $("status").textContent = err.message; }
+};
+$("reset").onclick = () => { if (confirm("Start over? This clears your wording, logo, photo and approval history from this browser.")) { state = copy(SAMPLE); save(); fill(); lock(); draw(); } };
+
+async function draw() {
+  const me = ++turn, s = copy(state);
+  const faint = s.logo ? await logoIsFaint(s.logo, s.background) : false;
+  const all = await Promise.all(s.ads.map(async ad => {
+    const set = await Promise.all(SIZES.map(z => makeAd(s, ad, z))), words = checkWords(s, ad);
+    if (faint) words.read.push("The logo may be hard to see on this background.");
+    const code = await fingerprint(...set.map(r => r.blob), JSON.stringify([s.shop, s.facts, s.avoid, s.ends, ad.headline, ad.detail, ad.button, ad.use, ad.use === "photo" && s.rights]));
+    return { set, code, fix: [...words.fix, ...new Set(set.flatMap(r => r.problems))], read: words.read };
+  }));
+  if (me !== turn) return;                  // something newer was typed while this drew
+  results = all;
+  all.forEach(({ set, fix }, i) => rows[i].ads.replaceChildren(...set.map(r => {
+    r.canvas.setAttribute("role", "img"); r.canvas.setAttribute("aria-label", `${r.size} ad: ${s.ads[i].headline}`);
+    return el("figure", { className: `f${r.size}` + (r.problems.length ? " bad" : "") }, r.canvas, el("figcaption", { textContent: `${r.size.replace("x", " × ")}, ${Math.ceil(r.blob.size / 1024)} KB. ${r.problems.length ? "Needs fixing." : "Size and fit OK."}` }));
+  })));
+  show(); document.body.dataset.drawn = me;
+}
+const open = i => results[i].read.filter(t => !state.ads[i].read.includes(t));
+function show() {
+  results.forEach((r, i) => {
+    const { list, button, note } = rows[i], done = current(i), last = latest(i);
+    list.replaceChildren(...r.fix.map(t => el("li", { className: "fix", textContent: "Fix: " + t })), ...r.read.map((t, n) => {
+      const box = el("input", { type: "checkbox", id: `read${i}-${n}`, checked: !!done || state.ads[i].read.includes(t), disabled: !!done });
+      box.onchange = () => { state.ads[i].read = box.checked ? [...state.ads[i].read, t] : state.ads[i].read.filter(x => x !== t); save(); show(); $(`read${i}-${n}`).focus(); };
+      return el("li", {}, el("label", { className: "tick" }, box, el("span", { textContent: t })));
+    }), ...(r.fix.length ? [] : [el("li", { textContent: "Size, fit and number checks passed. Code can't tell if the words are true, so read all 5 images." })]));
+    const version = done ? done.version : (last ? last.version : 0) + 1, left = open(i).length;
+    button.textContent = done ? `Version ${done.version} approved` : `Approve version ${version}`;
+    button.disabled = !!done || !!r.fix.length || !!left || !state.approver.trim();
+    note.className = "state" + (done ? " yes" : "");
+    note.textContent = done ? `Approved by ${done.name} on ${new Date(done.time).toLocaleString()}.` : (last ? `Changed since version ${last.version} was approved. ` : "") + (r.fix.length ? "Fix the problems above first." : left ? `Read and tick ${left} more ${left === 1 ? "point" : "points"}.` : !state.approver.trim() ? "Type who approves the ads, near the top." : "Ready for approval.");
+  });
+  const n = results.filter((_, i) => current(i)).length, bad = results.filter(r => r.fix.length).length;
+  $("status").textContent = `${n} of 3 ad ideas approved, ${n * 5} of 15 images ready.` + (bad ? ` ${bad} need fixing.` : "") + saveNote; $("download").disabled = !n;
+}
+function approve(i) {
+  const last = latest(i), ad = state.ads[i];
+  state.approvals.push({ ad: i, version: (last ? last.version : 0) + 1, name: state.approver.trim(), proof: state.proof.trim(), time: new Date().toISOString(), code: results[i].code, headline: ad.headline, detail: ad.detail, button: ad.button, read: results[i].read });
+  save(); show();
+}
+const cell = t => `"${/^[=+\-@\t]/.test(t) ? "'" : ""}${String(t).replace(/"/g, '""')}"`;
+$("download").onclick = async () => {
+  const files = [], record = [["file", "size", "KB", "file code"]], s = state;
+  for (const [i, r] of results.entries()) { const a = current(i); if (!a) continue;
+    for (const x of r.set) { const name = fileName(s, s.ads[i], i, x, a.version); files.push([name, x.blob]); record.push([name, x.size, Math.ceil(x.blob.size / 1024), await fingerprint(x.blob)]); } }
+  const history = [["ad idea", "version", "status", "approved by", "date and time (UTC)", "where the client said yes", "headline", "detail", "button", "points read and ticked", "approval code"],
+    ...s.approvals.map(a => [a.ad + 1, a.version, current(a.ad) === a ? "in this download" : "replaced", a.name, a.time, a.proof, a.headline, a.detail, a.button, a.read.join(" | "), a.code])];
+  const csv = t => new Blob(["\ufeff" + t.map(r => r.map(cell).join(",")).join("\r\n")]);
+  const url = URL.createObjectURL(await makeZip([...files, ["file-list.csv", csv(record)], ["approval-record.csv", csv(history)]]));
+  el("a", { href: url, download: "ad-variation-maker-ads.zip" }).click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+};
+fill();
+Promise.all(["700 30px 'EB Garamond Ad'", "400 15px 'Inter Ad'", "700 15px 'Inter Ad'"].map(f => document.fonts.load(f))).then(f => {
+  if (f.some(x => !x.length)) throw 0; return draw();
+}).catch(e => { console.error(e); $("status").textContent = "The ads couldn't be drawn. Keep all the files together in this folder, and try Chrome or Edge."; });
+</script></body></html>

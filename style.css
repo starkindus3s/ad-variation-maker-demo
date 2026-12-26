@@ -1,0 +1,25 @@
+/* Shared look for the three pages. Colours and sizes come from brand/design.md. */
+@font-face { font-family: "EB Garamond Ad"; font-weight: 700; src: url(fonts/EBGaramond-700.woff2); }
+@font-face { font-family: "Inter Ad"; font-weight: 400; src: url(fonts/Inter-400.woff2); }
+@font-face { font-family: "Inter Ad"; font-weight: 700; src: url(fonts/Inter-700.woff2); }
+@font-face { font-family: "Jakarta"; font-weight: 200 800; src: url(fonts/plus.woff2); }
+:root { --navy: #023661; --near-black: #0A0C12; --charcoal: #3F3A42; --slate: #76828E; --orange: #D85227; --white: #FFFFFF; --soft: rgba(255,255,255,.8); --line: rgba(255,255,255,.14); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--navy); color: var(--white); font: 400 17px/1.47 "Inter Ad", system-ui, sans-serif; }
+h1, h2, h3 { font-family: Jakarta, system-ui, sans-serif; font-weight: 800; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(38px, 6vw, 68px); line-height: 1.02; letter-spacing: -.04em; }
+h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.08; letter-spacing: -.03em; }
+h3 { font-size: 20px; line-height: 1.2; }
+p { margin: 0; } a { color: inherit; }
+.wrap { max-width: 1248px; margin: 0 auto; padding: 0 24px; }
+nav { background: var(--near-black); } nav .wrap { display: flex; flex-wrap: wrap; gap: 4px 24px; padding-block: 12px; font-size: 14px; }
+nav a { text-decoration: none; padding: 6px 0; color: var(--soft); } nav a[aria-current] { color: var(--white); font-weight: 700; border-bottom: 2px solid var(--orange); }
+nav .home { color: var(--white); margin-right: 16px; } nav span { margin-left: auto; padding: 6px 0; color: var(--soft); }
+header { padding: 64px 0 48px; } header p { max-width: 62ch; margin-top: 16px; color: var(--soft); font-size: 19px; }
+.band { padding: 64px 0; } .dark { background: var(--near-black); }
+button { font: 700 17px Jakarta, sans-serif; border: 0; border-radius: 999px; padding: 12px 24px; background: var(--orange); color: var(--near-black); cursor: pointer; }
+button:disabled { background: var(--charcoal); color: var(--white); cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+footer { background: var(--near-black); color: var(--soft); font-size: 14px; padding: 32px 0; }
+footer .wrap { display: flex; align-items: center; gap: 24px 40px; } .logo { display: block; flex: none; width: 200px; height: auto; }
+@media (max-width: 640px) { footer .wrap { flex-direction: column; align-items: flex-start; } header { padding: 40px 0 32px; } .band { padding: 48px 0; } nav span { margin-left: 0; } }

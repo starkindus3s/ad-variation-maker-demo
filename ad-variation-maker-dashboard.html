@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Sample client dashboard</title><meta name="description" content="What a client would see after the ads run. Every number is invented."><meta property="og:title" content="Sample client dashboard"><meta property="og:description" content="What a client would see after the ads run. Every number is invented."><meta property="og:type" content="website"><meta property="og:url" content="https://starkindus3s.github.io/ad-variation-maker-demo/ad-variation-maker-dashboard.html"><meta property="og:image" content="https://starkindus3s.github.io/ad-variation-maker-demo/ad-variation-maker-preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="One brief in, fifteen checked ads out, beside three sample coffee shop ads. Practice demo by Daniel Vega."><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="daniel-vega-main-mark-for-dark-backgrounds.svg"><link rel="stylesheet" href="style.css">
+<style>
+.sample { background: var(--orange); color: var(--near-black); font-weight: 700; padding: 12px 0; }
+header { padding: 48px 0 32px; } header h1 { font-size: clamp(34px, 5vw, 56px); }
+.filters { display: flex; flex-wrap: wrap; gap: 16px; padding-bottom: 24px; } .filters label { font-size: 14px; color: var(--soft); }
+select { display: block; margin-top: 6px; font: 400 17px "Inter Ad"; padding: 10px 12px; border: 0; border-radius: 10px; background: var(--white); color: var(--near-black); }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--near-black); border-radius: 20px; padding: 8px 0; } .tile { padding: 20px 24px; }
+.tile b { display: block; font: 800 34px/1.1 Jakarta; letter-spacing: -.02em; margin: 6px 0 4px; } .tile span { font-size: 14px; } .tile small { display: block; color: var(--soft); font-size: 13px; line-height: 1.4; }
+.say { font: 700 24px/1.3 Jakarta; max-width: 40ch; margin: 40px 0 0; } .say + p { color: var(--soft); margin-top: 8px; max-width: 65ch; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 24px; } .cards img { width: 100%; max-width: 300px; height: auto; display: block; }
+.cards h3 { margin: 16px 0 8px; } dl { margin: 0; font-size: 15px; } dl div { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--line); } dt { color: var(--soft); } dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 8px; } .legend { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; margin: 16px 0; }
+.charts { display: grid; grid-template-columns: 1.7fr 1fr; gap: 64px; } .charts p { color: var(--soft); font-size: 15px; margin-top: 8px; } .plot { position: relative; margin-top: 16px; }
+svg { display: block; width: 100%; overflow: visible; } svg text { font: 400 13px "Inter Ad"; fill: rgba(255,255,255,.8); } svg .val { font-weight: 700; fill: #fff; } .hit:focus { outline: 2px solid #fff; }
+.tip { position: absolute; top: 0; pointer-events: none; background: var(--white); color: var(--near-black); padding: 10px 12px; border-radius: 10px; font-size: 13px; white-space: nowrap; display: none; z-index: 2; } .tip div { display: flex; align-items: center; gap: 8px; } .tip i { width: 14px; height: 3px; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 16px; } th, td { text-align: right; padding: 8px 12px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; } th:first-child, td:first-child { text-align: left; } summary { cursor: pointer; font-weight: 700; }
+.words { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; margin-top: 16px; } .words p { padding: 12px 0; border-top: 1px solid var(--line); font-size: 15px; }
+@media (max-width: 900px) { .tiles { grid-template-columns: 1fr 1fr; } .cards, .charts, .words { grid-template-columns: 1fr; } .charts { gap: 48px; } }
+@media (max-width: 420px) { .tile { padding: 16px; } .tile b { font-size: 26px; } }
+</style></head><body>
+<nav><div class="wrap"><a class="home" href="https://starkindus3s.github.io/">← Back to all demos</a><a href="./">Ad maker</a><a href="ad-variation-maker-how-it-works.html">How it works</a><a href="ad-variation-maker-dashboard.html" aria-current="page">Client dashboard</a><span>Practice demo. The shop is made up.</span></div></nav>
+<div class="sample"><div class="wrap">Sample data. These ads have never run, and every number here is invented.</div></div>
+<header><div class="wrap"><h1>Saucerside Coffee ad results</h1><p>What the ads cost, and what they brought in.</p></div></header>
+<main><section style="padding-bottom:64px"><div class="wrap">
+<div class="filters"><label>Period<select id="period"><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="28" selected>Last 28 days</option></select></label><label>Ad size<select id="size"><option value="">All sizes</option></select></label></div>
+<div class="tiles" id="tiles"></div><p class="say" id="say"></p><p id="care"></p></div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><h2>Which ad works best?</h2><p style="color:var(--soft);margin-top:8px;max-width:65ch">These ads differ in headline, offer and picture. The numbers show which ad did better, not which part of it made the difference.</p><div class="cards" id="cards"></div></div></section>
+<section class="band dark"><div class="wrap charts"><div><h2>Click rate by day</h2><p>Clicks for every 100 times the ad was shown. Point at the chart, or use the arrow keys, for exact figures.</p><div class="legend" id="legend"></div><div class="plot" id="line"></div></div>
+<div><h2>Click rate by ad size</h2><p>All three ads together, for every size in this period.</p><div class="plot" id="bars"></div></div></div></section>
+<section class="band"><div class="wrap"><h2>Words to know</h2><div class="words">
+<p><b>Impressions:</b> how many times the ads were shown.</p><p><b>Click rate (CTR):</b> clicks divided by impressions.</p><p><b>Conversion:</b> the action the client pays for. Here, an online order.</p><p><b>Conversion rate:</b> conversions divided by clicks.</p><p><b>Cost per conversion:</b> spend divided by conversions. Lower is better.</p><p><b>Return on ad spend (ROAS):</b> order value divided by spend. 2.0 means $2 of orders for each $1 of ads. It is not profit.</p></div>
+<details style="margin-top:32px"><summary>See the daily numbers</summary><div class="scroll"><table id="table"></table></div></details></div></section></main>
+<footer><div class="wrap"><img class="logo" src="daniel-vega-main-name-one-line-for-dark-backgrounds.svg" width="200" height="53" alt="Daniel Vega"><p>In a real job, impressions, clicks and spend come from the client's Google Ads account. Conversions only appear after conversion tracking is set up on the client's website.</p></div></footer>
+<script src="sample-data.js"></script><script>
+const $ = id => document.getElementById(id), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const NS = "http://www.w3.org/2000/svg", sv = (t, a = {}, text) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; return e; };
+const sum = rows => { const s = { impressions: 0, clicks: 0, conversions: 0, cost: 0 }; for (const r of rows) for (const k in s) s[k] += r[k]; const d = (a, b) => b ? a / b : null;
+  return { ...s, ctr: d(s.clicks, s.impressions), rate: d(s.conversions, s.clicks), cpa: d(s.cost, s.conversions), roas: d(s.conversions * ORDER_VALUE, s.cost) }; };
+const n0 = x => x.toLocaleString("en-US"), pct = (x, d = 2) => x == null ? "–" : (x * 100).toFixed(d) + "%", usd = x => x == null ? "–" : "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const METRICS = [["impressions", "Impressions", n0, "times shown"], ["clicks", "Clicks", n0, "visits to the menu"], ["ctr", "Click rate (CTR)", pct, "clicks ÷ impressions"], ["cost", "Spend", usd, "paid to the ad platform"],
+  ["conversions", "Conversions", n0, "online orders"], ["rate", "Conversion rate", x => pct(x, 1), "orders ÷ clicks"], ["cpa", "Cost per conversion", usd, "spend ÷ orders"], ["roas", "Return on ad spend", x => x == null ? "–" : x.toFixed(1), "order value ÷ spend"]];
+AD_SIZES.forEach(([s]) => $("size").append(el("option", { value: s, textContent: s.replace("x", " × ") })));
+HEADLINES.forEach(h => { const k = el("span", { className: "key" }); k.style.background = h.color; $("legend").append(el("span", {}, k, h.name)); });
+function draw() {
+  const p = +$("period").value, size = $("size").value, pick = (from, to, more = () => true) => ROWS.filter(r => r.day >= from && r.day < to && (!size || r.size === size) && more(r));
+  const now = sum(pick(DAYS - p, DAYS)), before = sum(pick(DAYS - 2 * p, DAYS - p));
+  $("tiles").replaceChildren(...METRICS.map(([k, name, f, plain]) => { const ch = now[k] != null && before[k] ? Math.round((now[k] / before[k] - 1) * 100) : null;
+    return el("div", { className: "tile" }, el("span", { textContent: name }), el("b", { textContent: f(now[k]) }), el("small", { textContent: plain }), el("small", { textContent: ch == null ? "" : ch === 0 ? `Same as the ${p} days before` : `${ch > 0 ? "Up" : "Down"} ${Math.abs(ch)}% on the ${p} days before` })); }));
+  const each = HEADLINES.map((h, i) => ({ h, i, s: sum(pick(DAYS - p, DAYS, r => r.head === i)) })), ranked = each.filter(x => x.s.cpa != null).sort((a, b) => a.s.cpa - b.s.cpa);
+  const move = now.cpa != null && before.cpa ? Math.round((now.cpa / before.cpa - 1) * 100) : null;
+  $("say").textContent = now.conversions ? `You spent ${usd(now.cost)} and got ${n0(now.conversions)} orders. Each order cost ${usd(now.cpa)}` + (move == null ? "." : move === 0 ? ", the same as before." : `, ${Math.abs(move)}% ${move > 0 ? "more" : "less"} than the ${p} days before.`) : `You spent ${usd(now.cost)} and got no orders in this view.`;
+  $("care").textContent = leader(ranked, each);
+  $("cards").replaceChildren(...each.map(({ h, i, s }) => { const k = el("span", { className: "key" }); k.style.background = h.color;
+    return el("article", {}, el("img", { src: `ad-variation-maker-sample-ads/${ADS[i]}_300x250.png`, alt: `The ad: ${h.name}`, width: 300, height: 250 }), el("h3", {}, k, h.name), el("dl", {}, ...METRICS.filter(m => m[0] !== "impressions" && m[0] !== "roas").map(([key, name, f]) => el("div", {}, el("dt", { textContent: name }), el("dd", { textContent: f(s[key]) }))))); }));
+  line(p, pick); bars(p);
+  const head = ["Day", ...METRICS.map(m => m[1])];
+  $("table").replaceChildren(el("thead", {}, el("tr", {}, ...head.map(t => el("th", { textContent: t, scope: "col" })))), el("tbody", {}, ...Array.from({ length: p }, (_, k) => { const s = sum(pick(DAYS - p + k, DAYS - p + k + 1)); return el("tr", {}, el("td", { textContent: `Day ${k + 1}` }), ...METRICS.map(([key, , f]) => el("td", { textContent: f(s[key]) }))); })));
+}
+// Is the cheapest ad really cheaper than the next one, or could it be luck? Orders are counted, so more orders = a surer answer.
+function leader(ranked, each) {
+  if (ranked.length < each.length || each.some(x => x.s.conversions < 10)) return "Not enough orders yet to say which ad is best.";
+  const [a, b] = ranked, ra = 1 / a.s.cpa, rb = 1 / b.s.cpa, z = (ra - rb) / Math.sqrt(ra * ra / a.s.conversions + rb * rb / b.s.conversions);
+  return z >= 2.4 ? `Clear leader: “${a.h.name}” brought orders at ${usd(a.s.cpa)} each. The next best cost ${usd(b.s.cpa)}.` : `Too close to call: “${a.h.name}” is cheapest at ${usd(a.s.cpa)} an order, but the next is ${usd(b.s.cpa)} and the gap could be luck.`;
+}
+function line(p, pick) {
+  const box = $("line"), W = Math.max(280, box.clientWidth), H = 300, L = 44, B = 268, T = 8, svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, height: H, tabindex: 0, class: "hit", role: "img", "aria-label": "Click rate by day for three ads. The daily table below has the figures." });
+  const data = HEADLINES.map((h, i) => Array.from({ length: p }, (_, k) => sum(pick(DAYS - p + k, DAYS - p + k + 1, r => r.head === i)).ctr || 0));
+  const top = Math.ceil(Math.max(...data.flat()) * 500) / 500, x = k => L + 6 + k * (W - L - 12) / (p - 1), y = v => B - v / top * (B - T);
+  for (let g = 0; g <= top + 1e-9; g += .002) { svg.append(sv("line", { x1: L, x2: W, y1: y(g), y2: y(g), stroke: "rgba(255,255,255,.14)" }), sv("text", { x: L - 8, y: y(g) + 4, "text-anchor": "end" }, (g * 100).toFixed(1) + "%")); }
+  for (const k of p === 7 ? [0, 3, 6] : [0, Math.round((p - 1) / 2), p - 1]) svg.append(sv("text", { x: x(k), y: 292, "text-anchor": k === 0 ? "start" : k === p - 1 ? "end" : "middle" }, `Day ${k + 1}`));
+  const hair = sv("line", { y1: T, y2: B, stroke: "#fff", visibility: "hidden" }); svg.append(hair);
+  data.forEach((d, i) => { svg.append(sv("polyline", { points: d.map((v, k) => `${x(k)},${y(v)}`).join(" "), fill: "none", stroke: LINE[i], "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }), sv("circle", { cx: x(p - 1), cy: y(d[p - 1]), r: 4.5, fill: LINE[i], stroke: "#0A0C12", "stroke-width": 2 })); });
+  const tip = el("div", { className: "tip" }); box.replaceChildren(svg, tip); let at = p - 1;
+  const show = k => { at = Math.max(0, Math.min(p - 1, k)); hair.setAttribute("x1", x(at)); hair.setAttribute("x2", x(at)); hair.setAttribute("visibility", "visible");
+    tip.replaceChildren(el("div", { textContent: `Day ${at + 1}` }), ...HEADLINES.map((h, i) => { const s = el("i"); s.style.background = LINE[i]; return el("div", {}, s, el("b", { textContent: pct(data[i][at]) }), h.name); }));
+    tip.style.display = "block"; tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x(at) + (x(at) > W / 2 ? -tip.offsetWidth - 12 : 12))) + "px"; };
+  const hide = () => { tip.style.display = "none"; hair.setAttribute("visibility", "hidden"); };
+  svg.onpointermove = svg.onpointerdown = e => show(Math.round((e.clientX - svg.getBoundingClientRect().left - L - 6) / ((W - L - 12) / (p - 1)))); svg.onpointerleave = hide; svg.onblur = hide; svg.onfocus = () => show(at);
+  svg.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); show(at + d); } };
+}
+function bars(p) {
+  const box = $("bars"), W = Math.max(260, box.clientWidth), svg = sv("svg", { viewBox: `0 0 ${W} 270`, height: 270, role: "list", "aria-label": "Click rate by ad size" });
+  const d = AD_SIZES.map(([s]) => [s.replace("x", " × "), sum(ROWS.filter(r => r.day >= DAYS - p && r.size === s))]).sort((a, b) => b[1].ctr - a[1].ctr), max = d[0][1].ctr, tip = el("div", { className: "tip" });
+  d.forEach(([name, s], k) => { const y = k * 54, w = Math.max(4, s.ctr / max * (W - 64)), g = sv("g", { role: "listitem", tabindex: 0, class: "hit", "aria-label": `${name}: ${pct(s.ctr)}` });
+    g.append(sv("rect", { x: 0, y, width: W, height: 50, fill: "transparent" }), sv("text", { x: 0, y: y + 14 }, name), sv("path", { d: `M0 ${y + 22}H${w - 4}a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4H0Z`, fill: "#D9DEE5" }), sv("text", { x: w + 8, y: y + 37, class: "val" }, pct(s.ctr)));
+    const show = () => { tip.replaceChildren(el("b", { textContent: pct(s.ctr) }), ` ${n0(s.clicks)} clicks from ${n0(s.impressions)} impressions`); tip.style.display = "block"; tip.style.top = y - 34 + "px"; tip.style.left = "0"; };
+    g.onpointerenter = g.onfocus = show; g.onpointerleave = g.onblur = () => tip.style.display = "none"; svg.append(g); });
+  box.replaceChildren(svg, tip);
+}
+const ADS = ["saucerside-coffee_1-meet-your-3-p-m-coffee", "saucerside-coffee_2-skip-the-line-order-ahead", "saucerside-coffee_3-bring-a-friend-share-the-cake"], LINE = HEADLINES.map(h => h.color);
+$("period").onchange = $("size").onchange = draw; let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(draw, 150); }); document.fonts.ready.then(draw);
+</script></body></html>
