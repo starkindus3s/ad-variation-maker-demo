@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Monthly ad report</title><meta name="description" content="Turns a Google Ads results file into a PDF report and an email draft. Practice demo with a made-up shop."><meta property="og:title" content="Monthly ad report"><meta property="og:description" content="Turns a Google Ads results file into a PDF report and an email draft. Practice demo with a made-up shop."><meta property="og:type" content="website"><meta property="og:url" content="https://starkindus3s.github.io/ad-variation-maker-demo/ad-variation-maker-report.html"><meta property="og:image" content="https://starkindus3s.github.io/ad-variation-maker-demo/ad-variation-maker-preview.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="One brief in, fifteen checked ads out, beside three sample coffee shop ads. Practice demo by Daniel Vega."><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="daniel-vega-main-mark-for-dark-backgrounds.svg"><link rel="stylesheet" href="style.css">
+<style>
+header { padding: 48px 0 32px; } header h1 { font-size: clamp(34px, 5vw, 56px); }
+.step { padding: 40px 0; border-top: 1px solid var(--line); } .step > .wrap > p { color: var(--soft); margin-top: 8px; max-width: 65ch; }
+.row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; margin-top: 20px; }
+.file { position: relative; display: inline-block; font: 700 17px/1.47 Jakarta; border-radius: 999px; padding: 12px 24px; background: var(--orange); color: var(--near-black); cursor: pointer; } .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; } .file:focus-within { outline: 3px solid var(--white); outline-offset: 3px; }
+.quiet { background: transparent; color: var(--white); box-shadow: inset 0 0 0 1px var(--slate); }
+.fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px 24px; margin-top: 24px; } .fields label, .pick { font-size: 14px; color: var(--soft); } .wide { grid-column: 1 / -1; }
+input[type=text], textarea, select { display: block; width: 100%; margin-top: 6px; font: 400 17px/1.4 "Inter Ad", sans-serif; padding: 11px 14px; border: 0; border-radius: 10px; background: var(--white); color: var(--near-black); } textarea { resize: vertical; } .pick { display: block; max-width: 360px; margin-top: 20px; }
+#checks { margin-top: 20px; max-width: 760px; } #checks > * { display: flex; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); } #checks .fix { font-weight: 700; padding-left: 14px; border-left: 5px solid var(--orange); } #checks input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--orange); }
+#checks .ask { display: block; } #checks .ask p { margin: 6px 0; color: var(--soft); } #checks .ask label { display: flex; gap: 14px; padding: 8px 0; }
+#status { margin-top: 16px; font-weight: 700; } [hidden] { display: none !important; }
+.paper { background: #fff; color: var(--near-black); max-width: 794px; padding: 56px; margin-top: 24px; font-size: 15px; } .paper h2 { font-size: 32px; } .paper h3 { margin: 32px 0 8px; font-size: 19px; } .paper .grey { color: #4a535c; }
+.paper .top { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 36px; } .paper .top img { width: 190px; height: auto; } .paper .flag { font-weight: 700; background: var(--orange); padding: 8px 12px; margin-bottom: 24px; }
+.paper .lead { font: 700 21px/1.35 Jakarta; margin-top: 20px; } .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 24px; border-block: 1px solid #cfd4d9; padding: 16px 0; } .nums b { display: block; font: 800 23px/1.2 Jakarta; letter-spacing: -.02em; } .nums span { font-size: 13px; color: #4a535c; }
+.scroll { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 13.5px; } th, td { text-align: right; padding: 8px 6px; border-bottom: 1px solid #dfe3e6; font-variant-numeric: tabular-nums; vertical-align: top; } th:first-child, td:first-child { text-align: left; padding-left: 0; overflow-wrap: anywhere; } @media screen { th:first-child, td:first-child { min-width: 150px; } } tr.sum td { font-weight: 700; } .paper .advice { white-space: pre-wrap; } .paper .small { font-size: 12.5px; margin-top: 28px; }
+#subject { max-width: 760px; } #draft { max-width: 760px; min-height: 460px; } .pick.mail { max-width: 760px; }
+@media (max-width: 800px) { .fields { grid-template-columns: 1fr; } .paper { padding: 28px 20px; } .nums { grid-template-columns: 1fr 1fr; } }
+@page { size: A4; margin: 16mm; }
+@media print { body { background: #fff; } body > *:not(main), main > section:not(#report), #report .screen { display: none !important; } #report, #report .wrap { padding: 0; border: 0; max-width: none; } .paper { max-width: none; padding: 0; margin: 0; } .scroll { overflow: visible; } .nums { grid-template-columns: repeat(4, 1fr); } .paper .top { flex-direction: row; } tr, .nums, .keep { break-inside: avoid; } h3 { break-after: avoid; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+</style></head><body>
+<nav><div class="wrap"><a class="home" href="https://starkindus3s.github.io/">← Back to all demos</a><a href="./">Ad maker</a><a href="ad-variation-maker-how-it-works.html">How it works</a><a href="ad-variation-maker-dashboard.html">Client dashboard</a><a href="ad-variation-maker-report.html" aria-current="page">Monthly report</a><span>Practice demo. The shop is made up.</span></div></nav>
+<header><div class="wrap"><h1>Results file in. Client report out.</h1><p>Open the client's Google Ads file, check it, add your advice, then save the PDF and create the email. Your file stays in your browser. Nothing is saved or sent, so finish before you close the page.</p></div></header>
+<main>
+<section class="step"><div class="wrap"><h2>1. Open the results</h2><p>Use a CSV file. If the client sent Excel or Google Sheets, save it as CSV first. Practice files with made-up numbers: <a href="ad-variation-maker-sample-results.csv" download>with orders</a>, <a href="ad-variation-maker-sample-results-no-conversions.csv" download>with 0 conversions</a>.</p>
+<div class="row"><span class="file">Open results file<input type="file" id="file" accept=".csv,.tsv,.txt,.xlsx,.xls,.pdf" aria-label="Open results file"></span><button class="quiet" id="sample">Try the sample file</button></div>
+<p id="status" role="status"></p><label class="pick" id="pickbox" hidden>Which column names the ads?<select id="pick"></select></label><div id="checks"></div></div></section>
+<section class="step" id="details" hidden><div class="wrap"><h2>2. Add what the file can't tell you</h2>
+<div class="fields"><label>Client's business<input type="text" id="client"></label><label>Who the email goes to<input type="text" id="contact"></label><label>Your name<input type="text" id="me" value="Daniel"></label>
+<label>Dates in the report<input type="text" id="period"></label><label>Currency, 3 letters<input type="text" id="currency" maxlength="3"></label><label>What a conversion is<input type="text" id="what" placeholder="online orders"></label>
+<label class="wide">Your suggestion for next month<textarea id="advice" rows="3" placeholder="Write this yourself. The page won't guess it."></textarea></label>
+<label class="wide">Last line of the email: your question to the client (leave empty to skip it)<input type="text" id="closing" placeholder="Want me to go ahead?  or  Could you check this and let me know?"></label></div>
+<div id="namebox" hidden><h3 style="margin-top:32px">Check the ad names</h3><p style="color:var(--soft);margin-top:6px">These came from file names, which can't hold signs like $. Correct them to match the ads.</p><div class="fields" id="names"></div></div></div></section>
+<section class="step" id="report" hidden><div class="wrap"><div class="screen"><h2>3. Check the report and save it</h2><p style="color:var(--soft);margin-top:8px;max-width:65ch">Click Save PDF, then choose “Save as PDF” as the printer.</p><div class="row"><button id="pdf" disabled>Save PDF</button><span id="need" role="status"></span></div></div><article class="paper" id="paper"></article></div></section>
+<section class="step" id="email" hidden><div class="wrap"><h2>4. Create the email</h2><p>Attach the PDF yourself. A web page can't do that for you. Read the draft before you send it.</p>
+<div class="row"><button id="make" disabled>Create email draft</button><span id="mailnote" role="status"></span></div>
+<div id="mailbox" hidden><label class="pick mail">Subject<input type="text" id="subject"></label><label class="pick mail">Message<textarea id="draft"></textarea></label><div class="row"><button id="copy">Copy message</button><button class="quiet" id="open">Open in my email app</button></div></div></div></section>
+</main>
+<footer><div class="wrap"><img class="logo" src="daniel-vega-main-name-one-line-for-dark-backgrounds.svg" width="200" height="53" alt="Daniel Vega"><p>Plain code does the math. There is no AI in this page. Check the numbers against the client's file before you send anything.</p></div></footer>
+<script src="report.js"></script><script src="sample-results.js"></script><script>
+const $ = id => document.getElementById(id), el = (t, p = {}, ...k) => { const e = Object.assign(document.createElement(t), p); e.append(...k); return e; };
+const FIELDS = ["client", "contact", "me", "period", "currency", "what", "advice", "closing"], val = id => $(id).value.trim();
+let text = null, result = null, ticked = new Set();
+const count = n => n.toLocaleString("en-US", { maximumFractionDigits: 2 }), pct = x => x == null ? "–" : (x * 100).toFixed(2) + "%";
+function money(x) { if (x == null) return "–"; const c = val("currency").toUpperCase(); try { return x.toLocaleString("en-US", { style: "currency", currency: c, minimumFractionDigits: 2, maximumFractionDigits: 2 }); } catch { return x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); } }
+const goodCurrency = () => /^[A-Z]{3}$/i.test(val("currency"));
+
+/* ---------- open a file ---------- */
+function load(t, name, column) {
+  text = t; ticked = new Set(); result = null;
+  try { result = readResults(t, column); $("status").textContent = `${name}: ${result.rows} ${result.rows === 1 ? "row" : "rows"}, ${result.ads.length} ${result.ads.length === 1 ? "ad" : "ads"}.`; } catch (e) { $("status").textContent = e.message; }
+  $("pickbox").hidden = !result; for (const id of ["details", "report", "email"]) $(id).hidden = !result || result.fix.length > 0;
+  if (result) { $("pick").replaceChildren(...(result.nameColumn ? [] : [el("option", { value: "", textContent: "Choose a column" })]), ...result.head.map(h => el("option", { value: h, textContent: h }))); $("pick").value = result.nameColumn; }
+  if (result && !column) { for (const id of FIELDS) if (id !== "me") $(id).value = ""; $("period").value = result.period; $("currency").value = result.currency; }
+  $("pick").dataset.file = name; names(); checks(); update();
+}
+function names() {
+  const from = result ? result.ads.filter(a => a.fromFile) : []; $("namebox").hidden = !from.length;
+  $("names").replaceChildren(...from.map((a, i) => { const box = el("input", { type: "text", value: a.name }); box.oninput = () => { a.name = box.value.trim() || "Ad with no name"; update(); }; return el("label", {}, `Ad ${i + 1}`, box); }));
+}
+// A 0 in the file can mean two different things, so Daniel answers after asking the client.
+function zeroQuestion() {
+  const pick = (value, words) => { const box = el("input", { type: "radio", name: "zero", value }); box.onchange = () => { result.answered = true; result.tracked = value === "works"; update(); }; return el("label", {}, box, words); };
+  return el("div", { className: "ask" }, el("b", { textContent: "The file shows 0 conversions. Which is true?" }), el("p", { textContent: "Ask the client first. The file looks the same in both cases." }), pick("missing", "Tracking isn't set up, or we're not sure."), pick("works", "Tracking works, and there were no conversions."));
+}
+function checks() {
+  $("checks").replaceChildren(...(result ? [...result.fix.map(t => el("div", { className: "fix", textContent: "Fix: " + t })), ...result.look.map((t, i) => { const box = el("input", { type: "checkbox", id: "look" + i }); box.onchange = () => { box.checked ? ticked.add(i) : ticked.delete(i); update(); }; return el("label", {}, box, t); }), ...(result.zero ? [zeroQuestion()] : [])] : []));
+}
+$("file").onchange = async e => { const f = e.target.files[0]; if (!f) return; e.target.value = ""; try { load(decode(await f.arrayBuffer()), f.name); } catch (err) { result = null; load("", f.name); $("status").textContent = err.message; } };
+$("sample").onclick = () => { load(SAMPLE_RESULTS, "Sample file"); $("client").value = "Saucerside Coffee"; $("contact").value = "Sam"; $("what").value = "online orders"; result.ads.forEach((a, i) => { a.name = ["Your second coffee is $1.", "Order first. Then walk over.", "Cake tastes better shared."][i]; }); names(); update(); };
+$("pick").onchange = e => load(text, e.target.dataset.file, e.target.value);
+
+/* ---------- the words, used by both the PDF and the email ---------- */
+function words() {
+  const t = result.total, c = compare(result), at = a => `“${a.name.replace(/\.$/, "")}”, ${money(a.cpa)} per conversion`, what = val("what") || "conversions";
+  const lead = c.state === "none" ? `You spent ${money(t.cost)} and got ${count(t.clicks)} clicks, but no ${what}.` : result.tracked ? `You spent ${money(t.cost)} and got ${count(t.conversions)} ${what}. That is ${money(t.cpa)} in ads for each one.` : `You spent ${money(t.cost)} and got ${count(t.clicks)} clicks. The file has no conversions, so we can't say yet what the ads brought in.`;
+  const lines = [];
+  if (c.state === "ranked") {
+    lines.push(c.best ? `Best ad: ${at(c.best)}.` : `No clear best ad yet. The lowest cost so far is ${at(c.cheapest)}, but the gap could be luck.`);
+    if (c.weakest) lines.push(`Weakest ad: ${at(c.weakest)}.`);
+  } else lines.push({ few: `Not enough data to name a best ad. Each ad needs at least ${MIN} conversions first.`, one: "There is only one ad in this file, so there is nothing to compare it with.", none: `No ad brought in any ${what}, so there is no best ad to name.`, untracked: "Without conversions, we can't say which ad works best." }[c.state]);
+  return { lead, lines };
+}
+
+/* ---------- report ---------- */
+function paper() {
+  const t = result.total, w = words(), num = (v, l) => el("div", {}, el("b", { textContent: v }), el("span", { textContent: l })), cells = (tag, a) => a.map(x => el(tag, { textContent: x })), r = result.tracked;
+  const row = (name, a, cls = "") => el("tr", { className: cls }, ...cells("td", [name, count(a.impressions), count(a.clicks), pct(a.ctr), money(a.cost), ...(r ? [count(a.conversions), money(a.cpa)] : [])]));
+  $("paper").replaceChildren(
+    el("div", { className: "top" }, el("img", { src: "daniel-vega-main-name-one-line-color.svg", alt: "Daniel Vega" }), el("span", { className: "grey", textContent: val("period") })),
+    ...(result.sample ? [el("p", { className: "flag", textContent: "Sample report. The shop and every number are made up." })] : []),
+    el("h2", { textContent: `${val("client") || "Client"} ad results` }), el("p", { className: "lead", textContent: w.lead }),
+    el("div", { className: "nums" }, num(money(t.cost), "spent on ads"), num(count(t.impressions), "times shown"), num(count(t.clicks), "clicks"), num(r ? count(t.conversions) : "Not tracked", "conversions")),
+    el("div", { className: "keep" }, el("h3", { textContent: "How the ads compare" }), ...w.lines.map(x => el("p", { textContent: x }))),
+    el("h3", { textContent: "Each ad" }), el("div", { className: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, ...cells("th", ["Ad", "Shown", "Clicks", "Click rate", "Spent", ...(r ? ["Conversions", "Cost each"] : [])]))), el("tbody", {}, ...[...result.ads].sort((a, b) => b.cost - a.cost).map(a => row(a.name, a)), row("Total", t, "sum")))),
+    el("div", { className: "keep" }, el("h3", { textContent: "Suggestion for next month" }), el("p", { className: "advice", textContent: val("advice") || "(Your suggestion goes here.)" })),
+    el("p", { className: "small grey", textContent: `Numbers come from the Google Ads file you shared.${r && val("what") ? ` A conversion here means: ${val("what")}.` : ""} Cost each is ad spend only, not profit.` }));
+}
+function missing() {
+  const left = result.look.length - ticked.size;
+  if (left) return `Read and tick ${left} more ${left === 1 ? "point" : "points"} in step 1.`;
+  if (result.zero && !result.answered) return "Answer the question about 0 conversions in step 1.";
+  for (const [id, m] of [["client", "Add the client's business."], ["contact", "Add who the email goes to."], ["me", "Add your name."], ["period", "Add the dates."]]) if (!val(id)) return m;
+  if (!goodCurrency()) return "Add the 3-letter currency, such as USD.";
+  if (result.tracked && !val("what")) return "Say what a conversion is, such as online orders.";
+  return val("advice") ? "" : "Write your suggestion for next month.";
+}
+function update() {
+  $("mailbox").hidden = true; $("mailnote").textContent = "";
+  if (!result || result.fix.length) return;
+  const m = missing(); $("pdf").disabled = $("make").disabled = !!m; $("need").textContent = m || "Ready."; $("mailnote").textContent = m; paper();
+}
+FIELDS.forEach(id => $(id).addEventListener("input", update));
+const slug = t => t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "client";
+$("pdf").onclick = () => { const old = document.title; document.title = `${slug(val("client"))}-ad-report-${slug(val("period"))}`; window.addEventListener("afterprint", () => { document.title = old; }, { once: true }); window.print(); };
+
+/* ---------- email ---------- */
+$("make").onclick = () => {
+  const w = words(); $("subject").value = `${result.sample ? "[SAMPLE] " : ""}${val("client")} ad results: ${val("period")}`;
+  $("draft").value = [`Hi ${val("contact")},`, ...(result.sample ? ["(Sample only. The shop and every number are made up.)"] : []), `Here are your ad results for ${val("period")}. The full report is attached.`, w.lead, w.lines.join("\n"), `My suggestion: ${val("advice")}`, ...(val("closing") ? [val("closing")] : []), val("me")].join("\n\n");
+  $("mailbox").hidden = false; $("mailnote").textContent = "Draft ready. If you change anything above, create it again.";
+};
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText($("draft").value); } catch { $("draft").select(); document.execCommand("copy"); } $("mailnote").textContent = "Message copied. Paste it into your email and attach the PDF."; };
+$("open").onclick = () => { const u = `mailto:?subject=${encodeURIComponent($("subject").value)}&body=${encodeURIComponent($("draft").value.replace(/\r?\n/g, "\r\n"))}`; if (u.length > 1900) { $("mailnote").textContent = "This message is too long to open that way. Use Copy message."; return; } location.href = u; $("mailnote").textContent = "If nothing opened, use Copy message. Remember to attach the PDF."; };
+</script></body></html>
